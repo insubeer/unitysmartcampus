@@ -1,16 +1,23 @@
-FROM php:8.2-apache
+FROM php:8.2-fpm-alpine
 
-# Disable all MPM modules explicitly, then enable only prefork
-RUN a2dismod mpm_event mpm_worker mpm_itk mpm_prefork || true \
-    && a2enmod mpm_prefork
+# Install nginx and mysqli extension
+RUN apk add --no-cache nginx \
+    && docker-php-ext-install mysqli
 
-# Enable rewrite
-RUN a2enmod rewrite
+# Configure nginx
+COPY docker/nginx.conf /etc/nginx/nginx.conf
 
-# Install mysqli
-RUN docker-php-ext-install mysqli
+# Copy entrypoint
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 # Copy project
 COPY . /var/www/html/
 
+# Ensure correct ownership
+RUN chown -R www-data:www-data /var/www/html \
+    && mkdir -p /run/nginx
+
 EXPOSE 80
+
+CMD ["/entrypoint.sh"]
