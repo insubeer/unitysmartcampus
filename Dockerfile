@@ -1,8 +1,9 @@
 FROM php:8.2-apache
 
-# Disable all MPM modules explicitly, then enable only prefork
-RUN a2dismod mpm_event mpm_worker mpm_itk mpm_prefork || true \
-    && a2enmod mpm_prefork
+# Aggressively remove all MPM modules and configs
+RUN rm -rf /etc/apache2/mods-enabled/mpm_* /etc/apache2/mods-available/mpm_* && \
+    rm -f /etc/apache2/conf-enabled/*mpm* /etc/apache2/conf-available/*mpm* && \
+    a2enmod mpm_prefork
 
 # Enable rewrite
 RUN a2enmod rewrite
