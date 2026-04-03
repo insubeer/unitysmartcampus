@@ -1,12 +1,17 @@
 FROM php:8.2-apache
 
-# Copy project files
-COPY . /var/www/html/
+# Disable conflicting MPMs and enable prefork
+RUN a2dismod mpm_event || true \
+    && a2dismod mpm_worker || true \
+    && a2enmod mpm_prefork
 
-# Enable mysqli (MySQL support)
+# Enable rewrite
+RUN a2enmod rewrite
+
+# Install mysqli
 RUN docker-php-ext-install mysqli
 
-# Allow .htaccess
-RUN a2enmod rewrite
+# Copy files
+COPY . /var/www/html/
 
 EXPOSE 80
