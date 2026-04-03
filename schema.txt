@@ -1,0 +1,116 @@
+=== TABLE: classes ===
+CREATE TABLE `classes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `class_name` varchar(150) DEFAULT NULL,
+  `faculty_id` int DEFAULT NULL,
+  `semester_id` int DEFAULT NULL,
+  `shift_type` varchar(50) DEFAULT 'morning',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `faculty_id` (`faculty_id`),
+  KEY `semester_id` (`semester_id`),
+  CONSTRAINT `classes_ibfk_1` FOREIGN KEY (`faculty_id`) REFERENCES `faculties` (`id`),
+  CONSTRAINT `classes_ibfk_2` FOREIGN KEY (`semester_id`) REFERENCES `semesters` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+=== TABLE: schedules ===
+CREATE TABLE `schedules` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `course_id` int DEFAULT NULL,
+  `class_id` int DEFAULT NULL,
+  `semester_id` int DEFAULT NULL,
+  `day` enum('Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday') DEFAULT NULL,
+  `start_time` time DEFAULT NULL,
+  `end_time` time DEFAULT NULL,
+  `room` varchar(50) DEFAULT NULL,
+  `shift` enum('morning','afternoon','evening') DEFAULT NULL,
+  `section` enum('S1','S2') DEFAULT NULL,
+  `lecturer_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `course_id` (`course_id`),
+  KEY `fk_schedule_semester` (`semester_id`),
+  CONSTRAINT `fk_schedule_semester` FOREIGN KEY (`semester_id`) REFERENCES `semesters` (`id`),
+  CONSTRAINT `schedules_ibfk_1` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+=== TABLE: courses ===
+CREATE TABLE `courses` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `course_name` varchar(150) DEFAULT NULL,
+  `course_code` varchar(50) DEFAULT NULL,
+  `faculty_id` int DEFAULT NULL,
+  `semester_id` int DEFAULT NULL,
+  `section` enum('S1','S2') DEFAULT NULL,
+  `schedule_type` varchar(50) DEFAULT NULL,
+  `is_deleted` tinyint(1) DEFAULT '0',
+  `deleted_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `faculty_id` (`faculty_id`),
+  KEY `semester_id` (`semester_id`),
+  CONSTRAINT `courses_ibfk_1` FOREIGN KEY (`faculty_id`) REFERENCES `faculties` (`id`),
+  CONSTRAINT `courses_ibfk_2` FOREIGN KEY (`semester_id`) REFERENCES `semesters` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=47 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+=== TABLE: students ===
+CREATE TABLE `students` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `student_id` varchar(50) NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `class_id` int DEFAULT NULL,
+  `faculty_id` int DEFAULT NULL,
+  `semester_id` int DEFAULT NULL,
+  `section` enum('S1','S2') DEFAULT NULL,
+  `shift` enum('morning','afternoon','evening') DEFAULT NULL,
+  `phone` varchar(20) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `class_name` varchar(100) DEFAULT 'NYERERE',
+  `is_deleted` tinyint(1) DEFAULT '0',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `student_id` (`student_id`),
+  KEY `faculty_id` (`faculty_id`),
+  KEY `semester_id` (`semester_id`),
+  KEY `class_id` (`class_id`),
+  CONSTRAINT `students_ibfk_1` FOREIGN KEY (`faculty_id`) REFERENCES `faculties` (`id`),
+  CONSTRAINT `students_ibfk_2` FOREIGN KEY (`semester_id`) REFERENCES `semesters` (`id`),
+  CONSTRAINT `students_ibfk_3` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=93 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+=== TABLE: attendance ===
+CREATE TABLE `attendance` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `student_id` int DEFAULT NULL,
+  `class_id` int DEFAULT NULL,
+  `course_id` int DEFAULT NULL,
+  `faculty_id` int DEFAULT NULL,
+  `date` date DEFAULT NULL,
+  `section` enum('S1','S2') DEFAULT NULL,
+  `shift` varchar(20) DEFAULT NULL,
+  `status` enum('/','P','A') DEFAULT NULL,
+  `comment` text,
+  `marked_by` int DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_attendance` (`student_id`,`course_id`,`date`,`section`),
+  KEY `course_id` (`course_id`),
+  KEY `marked_by` (`marked_by`),
+  KEY `idx_att_faculty` (`faculty_id`),
+  KEY `idx_att_shift` (`shift`),
+  CONSTRAINT `attendance_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`),
+  CONSTRAINT `attendance_ibfk_2` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`),
+  CONSTRAINT `attendance_ibfk_3` FOREIGN KEY (`marked_by`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+=== TABLE: lecturer_classes ===
+CREATE TABLE `lecturer_classes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `lecturer_id` int DEFAULT NULL,
+  `class_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `lecturer_id` (`lecturer_id`),
+  KEY `class_id` (`class_id`),
+  CONSTRAINT `lecturer_classes_ibfk_1` FOREIGN KEY (`lecturer_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `lecturer_classes_ibfk_2` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
